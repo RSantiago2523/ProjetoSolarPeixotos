@@ -639,7 +639,7 @@ def relatorio_pdf(request, ano, mes=None):
         """, [data_fim, data_inicio, data_fim])
         idosos_sem_contacto = _esc_rows(cursor.fetchall())
 
-        # ----- Melhorias após participação (estado atual vs anterior, só dados do período) -----
+        # ----- Melhorias após participação -----
         cursor.execute("""
             WITH estados AS (
                 SELECT
@@ -659,11 +659,12 @@ def relatorio_pdf(request, ano, mes=None):
                         WHEN 'Elevado' THEN 3
                     END AS n_isolamento
                 FROM historico_idoso hi
-                WHERE hi.data_historico BETWEEN %s AND %s   -- só dados do período
+                WHERE hi.data_historico <= %s
             ),
             atual AS (
                 SELECT DISTINCT ON (id_utente) *
                 FROM estados
+                WHERE data_historico >= %s
                 ORDER BY id_utente, data_historico DESC
             ),
             anterior AS (
@@ -693,17 +694,17 @@ def relatorio_pdf(request, ano, mes=None):
                 WHERE EXISTS (
                     SELECT 1 FROM contacto c
                     WHERE c.id_utente = a.id_utente
-                      AND c.data_contacto BETWEEN %s AND %s
+                      AND c.data_contacto <= %s
                 )
             )
             SELECT nome_utente, grau_anterior, grau_atual, isolamento_anterior, isolamento_atual, melhorou
             FROM comparacao
             WHERE melhorou = 1
             ORDER BY nome_utente
-        """, [data_inicio, data_fim, data_inicio, data_fim])
+        """, [data_fim, data_inicio, data_fim])
         melhorias = _esc_rows(cursor.fetchall())
 
-        # ----- Agravamento do grau de autonomia (estado atual vs anterior, só dados do período) -----
+        # ----- Agravamento do grau de autonomia -----
         cursor.execute("""
             WITH estados AS (
                 SELECT
@@ -718,11 +719,12 @@ def relatorio_pdf(request, ano, mes=None):
                         WHEN 'Dependente' THEN 3
                     END AS n_grau
                 FROM historico_idoso hi
-                WHERE hi.data_historico BETWEEN %s AND %s   -- só dados do período
+                WHERE hi.data_historico <= %s
             ),
             atual AS (
                 SELECT DISTINCT ON (id_utente) *
                 FROM estados
+                WHERE data_historico >= %s
                 ORDER BY id_utente, data_historico DESC
             ),
             anterior AS (
@@ -746,7 +748,7 @@ def relatorio_pdf(request, ano, mes=None):
             JOIN UTENTES u ON u.id_utente = a.id_utente
             WHERE a.n_grau > p.n_grau
             ORDER BY a.nome
-        """, [data_inicio, data_fim, data_fim])
+        """, [data_fim, data_inicio, data_fim])
         agravamentos = _esc_rows(cursor.fetchall())
     # =========================================================
     # --- Construção do PDF ---
