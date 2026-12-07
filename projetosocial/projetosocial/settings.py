@@ -53,6 +53,11 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+# Segurança e duração das sessões
+SESSION_COOKIE_AGE = 60 * 60 * 8  # 8 horas
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_SAVE_EVERY_REQUEST = False
+
 # Application definition
 
 INSTALLED_APPS = [
