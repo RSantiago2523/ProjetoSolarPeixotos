@@ -16,12 +16,6 @@ from django.http import HttpResponse
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
-
-def quebras_linha(texto):
-    """Escapa o texto e mantém as quebras de linha (<br/>) no PDF."""
-    return "<br/>".join(escape(texto).splitlines())
-
-
 @login_required
 def socioeconomicos_pdf(request, id_utente):
     with connection.cursor() as cursor:
@@ -202,7 +196,7 @@ def socioeconomicos_pdf(request, id_utente):
                 Paragraph(escape(str(i[2] or "-")), celula_estilo),
                 Paragraph(escape(str(i[3] or "-")), celula_estilo),
                 Paragraph(i[4].strftime("%d/%m/%Y %H:%M") if i[4] else "-", celula_estilo),
-                Paragraph(quebras_linha(str(obs or '-')), celula_estilo)
+                Paragraph(escape(str(obs or '-')), celula_estilo)
             ]
             table_data.append(row)
         # Larguras ajustáveis: a última coluna (Observações) é mais larga
@@ -275,10 +269,10 @@ def socioeconomicos_pdf(request, id_utente):
 
     # 7. Observações
     story.append(Paragraph("Observações", subtitulo_estilo))
-    story.append(Paragraph(quebras_linha(str(utente[10] or "Sem observações.")), normal_estilo))
+    story.append(Paragraph(escape(str(utente[10] or "Sem observações.")), normal_estilo))
     story.append(Spacer(1, 0.3*cm))
     story.append(Paragraph("Critério de Risco", subtitulo_estilo))
-    story.append(Paragraph(quebras_linha(str(utente[11] or "-")), normal_estilo))
+    story.append(Paragraph(escape(str(utente[11] or "-")), normal_estilo))
 
     # Rodapé
     story.append(Spacer(1, 1*cm))
@@ -422,14 +416,13 @@ def idosos_pdf(request, id_utente):
 
     # 1. Informação Pessoal
     story.append(Paragraph("Informação Pessoal", subtitulo_estilo))
-    info_estilo = ParagraphStyle('InfoEstilo', parent=styles['Normal'], fontSize=9, leading=11)
     info_data = [
         ["Idade:", f"{utente[2]} anos"],
         ["Sexo:", utente[3] or "-"],
         ["Zona/Freguesia:", utente[4] or "-"],
         ["Estado Civil:", utente[5] or "-"],
-        ["Contacto Emergência:", Paragraph(escape(str(utente[13] or "-")), info_estilo)],
-        ["Familiar/Cuidador:", Paragraph(escape(str(utente[14] or "-")), info_estilo)],
+        ["Contacto Emergência:", utente[13] or "-"],
+        ["Familiar/Cuidador:", utente[14] or "-"],
         ["Vive Sozinho:", "Sim" if utente[12] else "Não"],
     ]
     t_info = Table(info_data, colWidths=[4*cm, 10*cm])
@@ -478,14 +471,14 @@ def idosos_pdf(request, id_utente):
         ("Necessidade de Adaptações:", utente[23] or "-"),
     ]
     for label, value in hab_data:
-        story.append(Paragraph(f"<b>{escape(str(label))}</b> {quebras_linha(str(value or '-'))}", normal_estilo))
+        story.append(Paragraph(f"<b>{escape(str(label))}</b> {escape(str(value or '-'))}", normal_estilo))
     story.append(Spacer(1, 0.5*cm))
 
     # 5. Atividades da Vida Diária (AVD)
     story.append(Paragraph("Atividades da Vida Diária (AVD)", subtitulo_estilo))
     if atividades:
         for a in atividades:
-            story.append(Paragraph(f"• {quebras_linha(str(a[0] or '-'))}", normal_estilo))
+            story.append(Paragraph(f"• {escape(str(a[0] or '-'))}", normal_estilo))
     else:
         story.append(Paragraph("Nenhuma atividade registada.", normal_estilo))
     story.append(Spacer(1, 0.5*cm))
@@ -534,7 +527,7 @@ def idosos_pdf(request, id_utente):
                 Paragraph(c[1].strftime("%d/%m/%Y %H:%M") if c[1] else "-", celula_estilo),
                 Paragraph(escape(str(c[2] or "-")), celula_estilo),
                 Paragraph(c[3] or "-", celula_estilo),
-                Paragraph(quebras_linha(str(obs or '-')), celula_estilo)
+                Paragraph(escape(str(obs or '-')), celula_estilo)
             ]
             table_data.append(row)
         col_widths = [2.8*cm, 2.8*cm, 2.8*cm, 7*cm]
