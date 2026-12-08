@@ -130,13 +130,13 @@ def encaminhamentos_novo(request):
         if data_resposta:
             try:
                 data_resposta = datetime.fromisoformat(data_resposta)
-                if data_resposta > timezone.now().replace(tzinfo=None):
+                if data_resposta > timezone.now():
                     errors.append('A data da resposta não pode ser futura.')
 
                 if id_intervencao:
                     intervencao = models.Intervencao.objects.filter(pk=id_intervencao).first()
                     if intervencao and intervencao.data_intervencao:
-                        if data_resposta < intervencao.data_intervencao.replace(tzinfo=None):
+                        if data_resposta < intervencao.data_intervencao:
                             errors.append('A data da resposta não pode ser anterior à data da intervenção.')
             except ValueError:
                 errors.append('A data da resposta é inválida.')
@@ -235,13 +235,13 @@ def encaminhamentos_editar(request, id):
         if data_resposta:
             try:
                 data_resposta = datetime.fromisoformat(data_resposta)
-                if data_resposta > timezone.now().replace(tzinfo=None):
+                if data_resposta > timezone.now():
                     errors.append('A data da resposta não pode ser futura.')
 
                 if id_intervencao:
                     intervencao = models.Intervencao.objects.filter(pk=id_intervencao).first()
                     if intervencao and intervencao.data_intervencao:
-                        if data_resposta < intervencao.data_intervencao.replace(tzinfo=None):
+                        if data_resposta < intervencao.data_intervencao:
                             errors.append('A data da resposta não pode ser anterior à data da intervenção.')
             except ValueError:
                 errors.append('A data da resposta é inválida.')
