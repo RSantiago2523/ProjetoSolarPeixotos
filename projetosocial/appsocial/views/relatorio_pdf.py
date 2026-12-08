@@ -692,8 +692,12 @@ def relatorio_pdf(request, ano, mes=None):
                 FROM atual a
                 JOIN anterior p ON p.id_utente = a.id_utente
                 WHERE EXISTS (
-                    SELECT 1 FROM contacto c
+                    SELECT 1
+                    FROM contacto c
+                    JOIN utentes u ON u.id_utente = c.id_utente
                     WHERE c.id_utente = a.id_utente
+                      AND c.data_contacto >= u.data_criacao
+                      AND c.data_contacto <= a.data_historico
                       AND c.data_contacto <= %s
                 )
             )
