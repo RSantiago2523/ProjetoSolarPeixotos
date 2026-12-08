@@ -91,8 +91,8 @@ def criar_intervencao(request):
                 if utentes_ids:
                     utentes_selecionados = models.Utentes.objects.filter(pk__in=utentes_ids)
                     for utente in utentes_selecionados:
-                        if utente.data_criacao and data_intervencao.date() < utente.data_criacao:
-                            errors.append('A data da intervenção não pode ser anterior à data de criação de um dos utentes.')
+                        if utente.data_nascimento and data_intervencao.date() < utente.data_nascimento:
+                            errors.append('A data da intervenção não pode ser anterior à data de nascimento de um dos utentes.')
                             break
             except ValueError:
                 errors.append('Data da intervenção inválida. Utilize DD/MM/AAAA ou uma data válida.')
@@ -295,8 +295,8 @@ def editar_intervencao(request, id):
                 if utentes_ids:
                     utentes_selecionados = models.Utentes.objects.filter(pk__in=utentes_ids)
                     for utente in utentes_selecionados:
-                        if utente.data_criacao and data_intervencao.date() < utente.data_criacao:
-                            errors.append('A data da intervenção não pode ser anterior à data de criação de um dos utentes.')
+                        if utente.data_nascimento and data_intervencao.date() < utente.data_nascimento:
+                            errors.append('A data da intervenção não pode ser anterior à data de nascimento de um dos utentes.')
                             break
             except ValueError:
                 errors.append('Data da intervenção inválida. Utilize DD/MM/AAAA ou uma data válida.')
