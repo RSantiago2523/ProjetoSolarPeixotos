@@ -549,9 +549,14 @@ FROM atual a
 JOIN anterior p ON p.id_utente = a.id_utente
 
 -- Apenas utentes que participaram em contactos
-WHERE a.id_utente IN (
-    SELECT DISTINCT id_utente
-    FROM contacto
+-- posteriores à criação do utente e até à data da melhoria
+WHERE EXISTS (
+    SELECT 1
+    FROM contacto c
+    JOIN utentes u ON u.id_utente = c.id_utente
+    WHERE c.id_utente = a.id_utente
+      AND c.data_contacto >= u.data_criacao
+      AND c.data_contacto <= a.data_historico
 );
 
 /*Índices Opcionais*/
