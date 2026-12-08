@@ -130,19 +130,13 @@ def encaminhamentos_novo(request):
         if data_resposta:
             try:
                 data_resposta = datetime.fromisoformat(data_resposta)
-                if data_resposta > timezone.now():
+                if data_resposta > timezone.now().replace(tzinfo=None):
                     errors.append('A data da resposta não pode ser futura.')
 
                 if id_intervencao:
                     intervencao = models.Intervencao.objects.filter(pk=id_intervencao).first()
                     if intervencao and intervencao.data_intervencao:
-                        resposta_comparacao = data_resposta
-                        intervencao_comparacao = intervencao.data_intervencao
-                        if timezone.is_aware(resposta_comparacao) and timezone.is_naive(intervencao_comparacao):
-                            intervencao_comparacao = timezone.make_aware(intervencao_comparacao, timezone.get_current_timezone())
-                        elif timezone.is_naive(resposta_comparacao) and timezone.is_aware(intervencao_comparacao):
-                            resposta_comparacao = timezone.make_aware(resposta_comparacao, timezone.get_current_timezone())
-                        if resposta_comparacao < intervencao_comparacao:
+                        if data_resposta < intervencao.data_intervencao.replace(tzinfo=None):
                             errors.append('A data da resposta não pode ser anterior à data da intervenção.')
             except ValueError:
                 errors.append('A data da resposta é inválida.')
@@ -241,19 +235,13 @@ def encaminhamentos_editar(request, id):
         if data_resposta:
             try:
                 data_resposta = datetime.fromisoformat(data_resposta)
-                if data_resposta > timezone.now():
+                if data_resposta > timezone.now().replace(tzinfo=None):
                     errors.append('A data da resposta não pode ser futura.')
 
                 if id_intervencao:
                     intervencao = models.Intervencao.objects.filter(pk=id_intervencao).first()
                     if intervencao and intervencao.data_intervencao:
-                        resposta_comparacao = data_resposta
-                        intervencao_comparacao = intervencao.data_intervencao
-                        if timezone.is_aware(resposta_comparacao) and timezone.is_naive(intervencao_comparacao):
-                            intervencao_comparacao = timezone.make_aware(intervencao_comparacao, timezone.get_current_timezone())
-                        elif timezone.is_naive(resposta_comparacao) and timezone.is_aware(intervencao_comparacao):
-                            resposta_comparacao = timezone.make_aware(resposta_comparacao, timezone.get_current_timezone())
-                        if resposta_comparacao < intervencao_comparacao:
+                        if data_resposta < intervencao.data_intervencao.replace(tzinfo=None):
                             errors.append('A data da resposta não pode ser anterior à data da intervenção.')
             except ValueError:
                 errors.append('A data da resposta é inválida.')
