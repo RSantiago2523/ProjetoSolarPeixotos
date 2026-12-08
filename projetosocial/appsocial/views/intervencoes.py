@@ -87,6 +87,13 @@ def criar_intervencao(request):
                 data_intervencao = parse_data_hora(data_intervencao)
                 if data_intervencao > timezone.now():
                     errors.append('A data da intervenção não pode ser futura.')
+
+                if utentes_ids:
+                    utentes_selecionados = models.Utentes.objects.filter(pk__in=utentes_ids)
+                    for utente in utentes_selecionados:
+                        if utente.data_criacao and data_intervencao.date() < utente.data_criacao:
+                            errors.append('A data da intervenção não pode ser anterior à data de criação de um dos utentes.')
+                            break
             except ValueError:
                 errors.append('Data da intervenção inválida. Utilize DD/MM/AAAA ou uma data válida.')
         if not utentes_ids:
@@ -284,6 +291,13 @@ def editar_intervencao(request, id):
                 data_intervencao = parse_data_hora(data_intervencao)
                 if data_intervencao > timezone.now():
                     errors.append('A data da intervenção não pode ser futura.')
+
+                if utentes_ids:
+                    utentes_selecionados = models.Utentes.objects.filter(pk__in=utentes_ids)
+                    for utente in utentes_selecionados:
+                        if utente.data_criacao and data_intervencao.date() < utente.data_criacao:
+                            errors.append('A data da intervenção não pode ser anterior à data de criação de um dos utentes.')
+                            break
             except ValueError:
                 errors.append('Data da intervenção inválida. Utilize DD/MM/AAAA ou uma data válida.')
         if not utentes_ids:
