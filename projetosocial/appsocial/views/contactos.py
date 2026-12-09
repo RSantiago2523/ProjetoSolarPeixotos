@@ -129,8 +129,8 @@ def contactos_novo(request):
 
                 if id_utente:
                     utente = models.Utentes.objects.filter(pk=id_utente).first()
-                    if utente and utente.data_criacao and data_contacto.date() < utente.criacao:
-                        errors.append('A data do contacto não pode ser anterior à data de criacao do utente.')
+                    if utente and utente.data_criacao and data_contacto.date() < utente.data_criacao:
+                        errors.append('A data do contacto não pode ser anterior à data de criação do utente.')
             except ValueError:
                 errors.append('Data do contacto inválida. Utilize DD/MM/AAAA ou uma data válida.')
         if not id_frequencia_contacto:
@@ -219,7 +219,7 @@ def contactos_editar(request, id):
                 if id_utente:
                     utente = models.Utentes.objects.filter(pk=id_utente).first()
                     if utente and utente.data_criacao and data_contacto.date() < utente.data_criacao:
-                        errors.append('A data do contacto não pode ser anterior à data de criacao do utente.')
+                        errors.append('A data do contacto não pode ser anterior à data de criação do utente.')
             except ValueError:
                 errors.append('Data do contacto inválida. Utilize DD/MM/AAAA ou uma data válida.')
         if not id_frequencia_contacto:
