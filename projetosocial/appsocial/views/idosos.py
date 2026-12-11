@@ -281,6 +281,14 @@ def idosos_novo(request):
                         errors.append(f'A idade não pode ser superior a {IDADE_MAXIMA} anos.')
             except ValueError:
                 errors.append('Data de nascimento inválida.')
+        if data_nascimento:
+            try:
+                nascimento_validacao = parse_data(data_nascimento)
+                for data in datas_queda:
+                    if data and date.fromisoformat(data) < nascimento_validacao:
+                        errors.append('A data da queda não pode ser anterior à data de nascimento.')
+            except ValueError:
+                pass
         if not id_genero:
             errors.append('Sexo é obrigatório.')
         if not id_zona:
@@ -567,6 +575,14 @@ def idosos_editar(request, id_utente):
                         errors.append(f'A idade não pode ser superior a {IDADE_MAXIMA} anos.')
             except ValueError:
                 errors.append('Data de nascimento inválida.')
+        if data_nascimento:
+            try:
+                nascimento_validacao = parse_data(data_nascimento)
+                for data in datas_queda:
+                    if data and date.fromisoformat(data) < nascimento_validacao:
+                        errors.append('A data da queda não pode ser anterior à data de nascimento.')
+            except ValueError:
+                pass
         if not id_genero:
             errors.append('Sexo é obrigatório.')
         if not id_zona:
