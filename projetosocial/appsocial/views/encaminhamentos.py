@@ -152,6 +152,8 @@ def encaminhamentos_novo(request):
             try:
                 if int(tempo_resposta) < 0:
                     errors.append('O tempo de resposta não pode ser negativo.')
+                elif int(tempo_resposta) > 2147483647:
+                    errors.append('O tempo de resposta é demasiado elevado.')
             except (TypeError, ValueError):
                 errors.append('O tempo de resposta tem de ser um número inteiro.')
 
@@ -257,6 +259,8 @@ def encaminhamentos_editar(request, id):
             try:
                 if int(tempo_resposta) < 0:
                     errors.append('O tempo de resposta não pode ser negativo.')
+                elif int(tempo_resposta) > 2147483647:
+                    errors.append('O tempo de resposta é demasiado elevado.')
             except (TypeError, ValueError):
                 errors.append('O tempo de resposta tem de ser um número inteiro.')
 
